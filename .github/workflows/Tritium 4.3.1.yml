@@ -21,7 +21,9 @@ jobs:
       run: |
         git config user.name "bot"
         git config user.email "bot@example.com"
-        git remote add upstream https://github.com
+        HOST="github.com"
+        REPO="Uranite/svt-av1-tritium.git"
+        git remote add upstream "https://${HOST}/${REPO}"
         git fetch upstream && git rebase -X theirs upstream/main
 
     - id: get-sha
