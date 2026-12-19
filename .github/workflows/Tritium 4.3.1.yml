@@ -74,6 +74,13 @@ jobs:
 
   build-windows-x86-64:
     needs: [sync-and-tag, release]
+     - name: Pull upstream changes
+      run: |
+        git config user.name "ci-bot" && git config user.email "ci@example.org"
+        HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
+        git remote add up "https://${HOST}/${REPO}" && git fetch up
+        git rebase -X theirs up/main
+        
     runs-on: "windows-latest"
     defaults:
       run:
@@ -116,6 +123,13 @@ jobs:
 
   build-windows-arm64:
     needs: [sync-and-tag, release]
+    - name: Pull upstream changes
+      run: |
+        git config user.name "ci-bot" && git config user.email "ci@example.org"
+        HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
+        git remote add up "https://${HOST}/${REPO}" && git fetch up
+        git rebase -X theirs up/main
+        
     runs-on: "windows-11-arm"
     defaults:
       run:
@@ -142,6 +156,13 @@ jobs:
 
   build-linux-x86-64:
     needs: [sync-and-tag, release]
+    - name: Pull upstream changes
+      run: |
+        git config user.name "ci-bot" && git config user.email "ci@example.org"
+        HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
+        git remote add up "https://${HOST}/${REPO}" && git fetch up
+        git rebase -X theirs up/main
+        
     runs-on: "ubuntu-latest"
     steps:
     - uses: actions/checkout@v4
@@ -208,6 +229,13 @@ jobs:
 
   build-macos-arm64:
     needs: [sync-and-tag, release]
+    - name: Pull upstream changes
+      run: |
+        git config user.name "ci-bot" && git config user.email "ci@example.org"
+        HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
+        git remote add up "https://${HOST}/${REPO}" && git fetch up
+        git rebase -X theirs up/main
+        
     runs-on: "macos-latest"
     steps:
     - uses: actions/checkout@v4
