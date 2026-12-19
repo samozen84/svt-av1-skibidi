@@ -19,12 +19,10 @@ jobs:
 
     - name: Rebase Skibidi onto Tritium (v4.3.1)
       run: |
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git remote add tritium https://github.com/Uranite/svt-av1-tritium.git
-        git fetch tritium
-        git rebase -X theirs tritium/main
-        git push origin main --force
+        git config user.name "bot"
+        git config user.email "bot@example.com"
+        git remote add upstream https://github.com
+        git fetch upstream && git rebase -X theirs upstream/main
 
     - id: get-sha
       run: echo sha=$(git rev-parse HEAD) >> "$GITHUB_OUTPUT"
