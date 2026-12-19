@@ -157,7 +157,7 @@ jobs:
     - uses: actions/checkout@v4
       with:
       fetch-depth: 0
-        fetch-tags: true
+      fetch-tags: true
 
     - uses: Akatmks/build-svt-av1@v2
       with:
