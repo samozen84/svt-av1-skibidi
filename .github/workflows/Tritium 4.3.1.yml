@@ -85,6 +85,7 @@ jobs:
         fetch-tags: true
 
     - name: Pull upstream changes
+      shell: bash
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
@@ -134,12 +135,13 @@ jobs:
         fetch-tags: true
 
     - name: Pull upstream changes
+      shell: bash
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
         git remote add up "https://${HOST}/${REPO}" && git fetch up
         git rebase -X theirs up/main
-
+        
     - uses: Akatmks/build-svt-av1@v2
       with:
         pgo-video: "FoodMarket2"
@@ -167,6 +169,7 @@ jobs:
         fetch-tags: true
 
     - name: Pull upstream changes
+      shell: bash
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
@@ -243,6 +246,7 @@ jobs:
         fetch-tags: true
 
     - name: Pull upstream changes
+      shell: bash
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
