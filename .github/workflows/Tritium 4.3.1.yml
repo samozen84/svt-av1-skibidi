@@ -5,20 +5,37 @@ permissions:
   contents: write
 
 jobs:
-  tag:
+  sync-and-tag:
     runs-on: "ubuntu-latest"
     outputs:
       tag: ${{ steps.generate-tag.outputs.tag }}
       name: ${{ steps.generate-name.outputs.name }}
+      sha: ${{ steps.get-sha.outputs.sha }}
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Rebase Skibidi onto Tritium (v4.3.1)
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@https://github.com"
+        git remote add tritium https://github.com
+        git fetch tritium
+        # Rebase Skibidi commits onto Tritium; if conflicts occur in default settings, keep Skibidi's (-X theirs)
+        git rebase -X theirs tritium/main
+        git push origin main --force
+
+    - id: get-sha
+      run: echo sha=$(git rev-parse HEAD) >> "$GITHUB_OUTPUT"
     - id: generate-tag
       run: echo tag=pgo-build-$(git log -1 "--date=format:%F" "--format=%ad-%h") >> "$GITHUB_OUTPUT"
     - id: generate-name
       run: echo name=$(git log -1 "--date=format:%F" "--format=%ad %h") >> "$GITHUB_OUTPUT"
 
   release:
-    needs: tag
+    needs: sync-and-tag
     runs-on: "ubuntu-latest"
     steps:
     - uses: actions/checkout@v4
@@ -26,25 +43,25 @@ jobs:
         ref: "refs/heads/pgo-build-tags"
     - name: Delete previous release for this build, if it exists
       run: |
-        if GH_TOKEN=${{ github.token }} gh release view "${{ needs.tag.outputs.tag }}" >/dev/null 2>&1; then
-          GH_TOKEN=${{ github.token }} gh release delete "${{ needs.tag.outputs.tag }}" --cleanup-tag -y
+        if GH_TOKEN=${{ github.token }} gh release view "${{ needs.sync-and-tag.outputs.tag }}" >/dev/null 2>&1; then
+          GH_TOKEN=${{ github.token }} gh release delete "${{ needs.sync-and-tag.outputs.tag }}" --cleanup-tag -y
         else
-          echo "No existing release for ${{ needs.tag.outputs.tag }}, nothing to delete."
+          echo "No existing release for ${{ needs.sync-and-tag.outputs.tag }}, nothing to delete."
         fi
     - name: Commit and push tag to pgo-build-tags branch
       run: |
         git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git config user.email "41898282+github-actions[bot]@https://github.com"
         git fetch origin pgo-build-tags
-        NEW_COMMIT=$(git commit-tree HEAD^{tree} -p FETCH_HEAD -m "${{ needs.tag.outputs.tag }}")
+        NEW_COMMIT=$(git commit-tree HEAD^{tree} -p FETCH_HEAD -m "${{ needs.sync-and-tag.outputs.tag }}")
         git push origin $NEW_COMMIT:refs/heads/pgo-build-tags
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         target_commitish: pgo-build-tags
-        name: SVT-AV1-Skibidi ${{ needs.tag.outputs.name }}
+        name: SVT-AV1-Skibidi ${{ needs.sync-and-tag.outputs.name }}
         body: |
-          Ref `${{ github.ref }}` | Commit `${{ github.sha }}` | Dolby Vision & HDR10+ | FFMS2  
+          Ref `${{ github.ref }}` | Commit `${{ needs.sync-and-tag.outputs.sha }}` | Dolby Vision & HDR10+ | FFMS2  
           Windows | x86-64 | LLVM Project Clang LLD | winthread | `icelake-server` + `znver5` | LTO PGO  
           Windows | x86-64 | LLVM Project Clang LLD | winthread | `znver2` | LTO PGO  
           Windows | x86-64 | LLVM Project Clang LLD | winthread | `x86-64-v3` + `znver2` | LTO PGO  
@@ -57,7 +74,7 @@ jobs:
         make_latest: "true"
 
   build-windows-x86-64:
-    needs: [tag, release]
+    needs: [sync-and-tag, release]
     runs-on: "windows-latest"
     defaults:
       run:
@@ -65,8 +82,14 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
+        ref: ${{ needs.sync-and-tag.outputs.sha }}
         fetch-depth: 0
         fetch-tags: true
+
+    - name: Pre-install LLVM 22
+      uses: ZhongRuoyu/setup-llvm@v0
+      with:
+        version: "22"
 
     - uses: Akatmks/build-svt-av1@v2
       with:
@@ -79,7 +102,7 @@ jobs:
       if: hashFiles('BuildAction/icelake-server+znver5/static/ffms2/SvtAv1EncApp.exe') != ''
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/icelake-server+znver5/static/ffms2/Windows_x86-64_ffms2_icelake-server+znver5.tar.xz
       if: hashFiles('BuildAction/icelake-server+znver5/static/ffms2/SvtAv1EncApp.exe') != ''
 
@@ -87,7 +110,7 @@ jobs:
       if: hashFiles('BuildAction/znver2/static/ffms2/SvtAv1EncApp.exe') != ''
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/znver2/static/ffms2/Windows_x86-64_ffms2_znver2.tar.xz
       if: hashFiles('BuildAction/znver2/static/ffms2/SvtAv1EncApp.exe') != ''
 
@@ -95,11 +118,11 @@ jobs:
     - run: cd BuildAction/x86-64-v3+znver2/static/ffms2 && tar cJf Windows_x86-64_ffms2_x86-64-v3+znver2.tar.xz SvtAv1EncApp.exe
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/x86-64-v3+znver2/static/ffms2/Windows_x86-64_ffms2_x86-64-v3+znver2.tar.xz
 
   build-windows-arm64:
-    needs: [tag, release]
+    needs: [sync-and-tag, release]
     runs-on: "windows-11-arm"
     defaults:
       run:
@@ -107,8 +130,14 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
+        ref: ${{ needs.sync-and-tag.outputs.sha }}
         fetch-depth: 0
         fetch-tags: true
+
+    - name: Pre-install LLVM 22
+      uses: ZhongRuoyu/setup-llvm@v0
+      with:
+        version: "22"
 
     - uses: Akatmks/build-svt-av1@v2
       with:
@@ -121,15 +150,16 @@ jobs:
     - run: cd BuildAction/armv8.7-a+crypto+sm4+sha3+fp16+sve+sve2+oryon-1/static/ffms2 && tar cJf Windows_arm64_ffms2_armv8.7-a+crypto+sm4+sha3+fp16+sve+sve2+oryon-1.tar.xz SvtAv1EncApp.exe
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/armv8.7-a+crypto+sm4+sha3+fp16+sve+sve2+oryon-1/static/ffms2/Windows_arm64_ffms2_armv8.7-a+crypto+sm4+sha3+fp16+sve+sve2+oryon-1.tar.xz
 
   build-linux-x86-64:
-    needs: [tag, release]
+    needs: [sync-and-tag, release]
     runs-on: "ubuntu-latest"
     steps:
     - uses: actions/checkout@v4
       with:
+        ref: ${{ needs.sync-and-tag.outputs.sha }}
         fetch-depth: 0
         fetch-tags: true
 
@@ -144,7 +174,7 @@ jobs:
       if: hashFiles('BuildAction/icelake-server+znver5/static/base/SvtAv1EncApp') != ''
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/icelake-server+znver5/static/base/Linux_x86-64_icelake-server+znver5.tar.xz
       if: hashFiles('BuildAction/icelake-server+znver5/static/base/SvtAv1EncApp') != ''
 
@@ -152,7 +182,7 @@ jobs:
       if: hashFiles('BuildAction/znver2/static/base/SvtAv1EncApp') != ''
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/znver2/static/base/Linux_x86-64_znver2.tar.xz
       if: hashFiles('BuildAction/znver2/static/base/SvtAv1EncApp') != ''
     
@@ -160,7 +190,7 @@ jobs:
     - run: cd BuildAction/x86-64-v3+znver2/static/base && tar cJf Linux_x86-64_x86-64-v3+znver2.tar.xz SvtAv1EncApp
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/x86-64-v3+znver2/static/base/Linux_x86-64_x86-64-v3+znver2.tar.xz
   
     - run: ls BuildAction/icelake-server+znver5/static/ffms2/SvtAv1EncApp
@@ -169,7 +199,7 @@ jobs:
       if: hashFiles('BuildAction/icelake-server+znver5/static/ffms2/SvtAv1EncApp') != ''
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/icelake-server+znver5/static/ffms2/Linux_x86-64_ffms2_icelake-server+znver5.tar.xz
       if: hashFiles('BuildAction/icelake-server+znver5/static/ffms2/SvtAv1EncApp') != ''
 
@@ -179,38 +209,41 @@ jobs:
       if: hashFiles('BuildAction/znver2/static/ffms2/SvtAv1EncApp') != ''
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/znver2/static/ffms2/Linux_x86-64_ffms2_znver2.tar.xz
       if: hashFiles('BuildAction/znver2/static/ffms2/SvtAv1EncApp') != ''
 
     - run: ls BuildAction/x86-64-v3+znver2/static/ffms2/SvtAv1EncApp
-    - run: cd BuildAction/x86-64-v3+znver2/static/ffms2 && tar cJf Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz SvtAv1EncApp
+
+      - run: cd BuildAction/x86-64-v3+znver2/static/ffms2 && tar cJf Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz SvtAv1EncApp
     - uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ needs.tag.outputs.tag }}
-        files: BuildAction/x86-64-v3+znver2/static/ffms2/Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz
-
-  build-macos-arm64:
-    needs: [tag, release]
-    runs-on: "macos-latest"
-    steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        fetch-tags: true
-
-    - uses: Akatmks/build-svt-av1@v2
-      with:
-        pgo-video: "FoodMarket2"
-        pgo-parameters: "--crf 20.00 --tune 0 --film-grain 8 --enable-dlf 2"
-        ffms2: "true"
-        cmakeflags: "-DUSE_WEBM_IO=ON"
-
-    - run: ls BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base/SvtAv1EncApp
-    - run: cd BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base && tar cJf macOS_arm64_armv8.5-a+simd+crypto+apple-m3.tar.xz SvtAv1EncApp
-    - uses: softprops/action-gh-release@v2
-      with:
-        tag_name: ${{ needs.tag.outputs.tag }}
-        files: BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base/macOS_arm64_armv8.5-a+simd+crypto+apple-m3.tar.xz
-
-    - run: ls BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2/SvtAv1EncApp
+       tag_name: ${{ needs.sync-and-tag.outputs.tag }}
+       files: BuildAction/x86-64-v3+znver2/static/ffms2/Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz
+       build-macos-arm64:
+        needs: [sync-and-tag, release]
+       runs-on: "macos-latest"
+       steps:
+       - uses: actions/checkout@v4
+       with:
+       ref: ${{ needs.sync-and-tag.outputs.sha }}
+       fetch-depth: 0
+       fetch-tags: true
+       - uses: Akatmks/build-svt-av1@v2
+       with:
+       pgo-video: "FoodMarket2"
+       pgo-parameters: "--crf 20.00 --tune 0 --film-grain 8 --enable-dlf 2"
+       ffms2: "true"
+       cmakeflags: "-DUSE_WEBM_IO=ON"
+       - run: ls BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base/SvtAv1EncApp
+       - run: cd BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base && tar cJf macOS_arm64_armv8.5-a+simd+crypto+apple-m3.tar.xz SvtAv1EncApp
+       - uses: softprops/action-gh-release@v2
+       with:
+       tag_name: ${{ needs.sync-and-tag.outputs.tag }}
+       files: BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base/macOS_arm64_armv8.5-a+simd+crypto+apple-m3.tar.xz
+       - run: ls BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2/SvtAv1EncApp
+       - run: cd BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2 && tar cJf macOS_arm64_ffms2_armv8.5-a+simd+crypto+apple-m3.tar.xz SvtAv1EncApp
+       - uses: softprops/action-gh-release@v2
+       with:
+       tag_name: ${{ needs.sync-and-tag.outputs.tag }}
+       files: BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2/macOS_arm64_ffms2_armv8.5-a+simd+crypto+apple-m3.tar.xz
