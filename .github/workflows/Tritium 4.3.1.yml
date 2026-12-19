@@ -17,14 +17,33 @@ jobs:
         fetch-depth: 0
         token: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Rebase Skibidi onto Tritium (v4.3.1)
+    - name: Sync Tritium 4.3.1 & Apply Skibidi Defaults
+      shell: bash
       run: |
-        git config user.name "bot"
-        git config user.email "bot@example.com"
-        HOST="github.com"
-        REPO="Uranite/svt-av1-tritium.git"
-        git remote add upstream "https://${HOST}/${REPO}"
-        git fetch upstream && git rebase -X theirs upstream/main
+        HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
+        git remote add up "https://${HOST}/${REPO}" && git fetch up
+        git reset --hard up/main
+        python3 - << 'EOF'
+        import re, pathlib
+        for path in pathlib.Path("Source").rglob("*.c"):
+            txt = path.read_text(encoding="utf-8", errors="ignore")
+            orig = txt
+            # Apply Skibidi's modified defaults (preset 3, enable-dlf 2, enable-restoration 0, qm-min 4, qm-max 15, tx-bias 2, enable-alt-cdef 2, scd 1, auto-tiling 1)
+            txt = re.sub(r'(\benc_mode\s*=\s*)\d+;', r'\g<1>3;', txt)
+            txt = re.sub(r'(\benable_dlf\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_restoration\s*=\s*)\d+;', r'\g<1>0;', txt)
+            txt = re.sub(r'(\bqm_min\s*=\s*)\d+;', r'\g<1>4;', txt)
+            txt = re.sub(r'(\bqm_max\s*=\s*)\d+;', r'\g<1>15;', txt)
+            txt = re.sub(r'(\btx_bias\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_alt_cdef\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\bscd\s*=\s*)\d+;', r'\g<1>1;', txt)
+            txt = re.sub(r'(\bauto_tiling\s*=\s*)\d+;', r'\g<1>1;', txt)
+            # Tag version banner as SVT-AV1-Skibidi
+            txt = txt.replace("SVT-AV1-Tritium", "SVT-AV1-Skibidi")
+            if txt != orig:
+                path.write_text(txt, encoding="utf-8")
+                print(f"Patched {path}")
+        EOF
 
     - id: get-sha
       run: echo sha=$(git rev-parse HEAD) >> "$GITHUB_OUTPUT"
