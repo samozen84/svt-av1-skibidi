@@ -74,14 +74,6 @@ jobs:
 
   build-windows-x86-64:
     needs: [sync-and-tag, release]
-    
-     - name: Pull upstream changes
-      run: |
-        git config user.name "ci-bot" && git config user.email "ci@example.org"
-        HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
-        git remote add up "https://${HOST}/${REPO}" && git fetch up
-        git rebase -X theirs up/main
-        
     runs-on: "windows-latest"
     defaults:
       run:
@@ -91,6 +83,13 @@ jobs:
       with:
         fetch-depth: 0
         fetch-tags: true
+
+    - name: Pull upstream changes
+      run: |
+        git config user.name "ci-bot" && git config user.email "ci@example.org"
+        HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
+        git remote add up "https://${HOST}/${REPO}" && git fetch up
+        git rebase -X theirs up/main
 
     - uses: Akatmks/build-svt-av1@v2
       with:
@@ -124,15 +123,7 @@ jobs:
 
   build-windows-arm64:
     needs: [sync-and-tag, release]
-    
-    - name: Pull upstream changes
-      run: |
-        git config user.name "ci-bot" && git config user.email "ci@example.org"
-        HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
-        git remote add up "https://${HOST}/${REPO}" && git fetch up
-        git rebase -X theirs up/main
-        
-    runs-on: "windows-11-arm"
+    runs-on: "windows-latest"
     defaults:
       run:
         shell: msys2 {0}
@@ -141,6 +132,13 @@ jobs:
       with:
         fetch-depth: 0
         fetch-tags: true
+
+    - name: Pull upstream changes
+      run: |
+        git config user.name "ci-bot" && git config user.email "ci@example.org"
+        HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
+        git remote add up "https://${HOST}/${REPO}" && git fetch up
+        git rebase -X theirs up/main
 
     - uses: Akatmks/build-svt-av1@v2
       with:
@@ -157,21 +155,23 @@ jobs:
         files: BuildAction/armv8.7-a+crypto+sm4+sha3+fp16+sve+sve2+oryon-1/static/ffms2/Windows_arm64_ffms2_armv8.7-a+crypto+sm4+sha3+fp16+sve+sve2+oryon-1.tar.xz
 
   build-linux-x86-64:
-    needs: [sync-and-tag, release
-           
+    needs: [sync-and-tag, release]
+    runs-on: "windows-latest"
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        fetch-tags: true
+
     - name: Pull upstream changes
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
         git remote add up "https://${HOST}/${REPO}" && git fetch up
         git rebase -X theirs up/main
-        
-    runs-on: "ubuntu-latest"
-    steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        fetch-tags: true
 
     - uses: Akatmks/build-svt-av1@v2
       with:
@@ -231,21 +231,23 @@ jobs:
         files: BuildAction/x86-64-v3+znver2/static/ffms2/Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz
 
   build-macos-arm64:
-    needs: [sync-and-tag, release]
-    
+       needs: [sync-and-tag, release]
+    runs-on: "windows-latest"
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        fetch-tags: true
+
     - name: Pull upstream changes
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
         git remote add up "https://${HOST}/${REPO}" && git fetch up
         git rebase -X theirs up/main
-        
-    runs-on: "macos-latest"
-    steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        fetch-tags: true
 
     - uses: Akatmks/build-svt-av1@v2
       with:
