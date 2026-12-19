@@ -20,10 +20,9 @@ jobs:
     - name: Rebase Skibidi onto Tritium (v4.3.1)
       run: |
         git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@https://github.com"
-        git remote add tritium https://github.com
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git remote add tritium https://github.com/Uranite/svt-av1-tritium.git
         git fetch tritium
-        # Rebase Skibidi commits onto Tritium; if conflicts occur in default settings, keep Skibidi's (-X theirs)
         git rebase -X theirs tritium/main
         git push origin main --force
 
@@ -51,7 +50,7 @@ jobs:
     - name: Commit and push tag to pgo-build-tags branch
       run: |
         git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@https://github.com"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git fetch origin pgo-build-tags
         NEW_COMMIT=$(git commit-tree HEAD^{tree} -p FETCH_HEAD -m "${{ needs.sync-and-tag.outputs.tag }}")
         git push origin $NEW_COMMIT:refs/heads/pgo-build-tags
@@ -185,14 +184,14 @@ jobs:
         tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/znver2/static/base/Linux_x86-64_znver2.tar.xz
       if: hashFiles('BuildAction/znver2/static/base/SvtAv1EncApp') != ''
-    
+
     - run: ls BuildAction/x86-64-v3+znver2/static/base/SvtAv1EncApp
     - run: cd BuildAction/x86-64-v3+znver2/static/base && tar cJf Linux_x86-64_x86-64-v3+znver2.tar.xz SvtAv1EncApp
     - uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ needs.sync-and-tag.outputs.tag }}
         files: BuildAction/x86-64-v3+znver2/static/base/Linux_x86-64_x86-64-v3+znver2.tar.xz
-  
+
     - run: ls BuildAction/icelake-server+znver5/static/ffms2/SvtAv1EncApp
       if: hashFiles('BuildAction/icelake-server+znver5/static/ffms2/SvtAv1EncApp') != ''
     - run: cd BuildAction/icelake-server+znver5/static/ffms2 && tar cJf Linux_x86-64_ffms2_icelake-server+znver5.tar.xz SvtAv1EncApp
@@ -214,36 +213,39 @@ jobs:
       if: hashFiles('BuildAction/znver2/static/ffms2/SvtAv1EncApp') != ''
 
     - run: ls BuildAction/x86-64-v3+znver2/static/ffms2/SvtAv1EncApp
-
-      - run: cd BuildAction/x86-64-v3+znver2/static/ffms2 && tar cJf Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz SvtAv1EncApp
+    - run: cd BuildAction/x86-64-v3+znver2/static/ffms2 && tar cJf Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz SvtAv1EncApp
     - uses: softprops/action-gh-release@v2
       with:
-       tag_name: ${{ needs.sync-and-tag.outputs.tag }}
-       files: BuildAction/x86-64-v3+znver2/static/ffms2/Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz
-       build-macos-arm64:
-        needs: [sync-and-tag, release]
-       runs-on: "macos-latest"
-       steps:
-       - uses: actions/checkout@v4
-       with:
-       ref: ${{ needs.sync-and-tag.outputs.sha }}
-       fetch-depth: 0
-       fetch-tags: true
-       - uses: Akatmks/build-svt-av1@v2
-       with:
-       pgo-video: "FoodMarket2"
-       pgo-parameters: "--crf 20.00 --tune 0 --film-grain 8 --enable-dlf 2"
-       ffms2: "true"
-       cmakeflags: "-DUSE_WEBM_IO=ON"
-       - run: ls BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base/SvtAv1EncApp
-       - run: cd BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base && tar cJf macOS_arm64_armv8.5-a+simd+crypto+apple-m3.tar.xz SvtAv1EncApp
-       - uses: softprops/action-gh-release@v2
-       with:
-       tag_name: ${{ needs.sync-and-tag.outputs.tag }}
-       files: BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base/macOS_arm64_armv8.5-a+simd+crypto+apple-m3.tar.xz
-       - run: ls BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2/SvtAv1EncApp
-       - run: cd BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2 && tar cJf macOS_arm64_ffms2_armv8.5-a+simd+crypto+apple-m3.tar.xz SvtAv1EncApp
-       - uses: softprops/action-gh-release@v2
-       with:
-       tag_name: ${{ needs.sync-and-tag.outputs.tag }}
-       files: BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2/macOS_arm64_ffms2_armv8.5-a+simd+crypto+apple-m3.tar.xz
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
+        files: BuildAction/x86-64-v3+znver2/static/ffms2/Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz
+
+  build-macos-arm64:
+    needs: [sync-and-tag, release]
+    runs-on: "macos-latest"
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ needs.sync-and-tag.outputs.sha }}
+        fetch-depth: 0
+        fetch-tags: true
+
+    - uses: Akatmks/build-svt-av1@v2
+      with:
+        pgo-video: "FoodMarket2"
+        pgo-parameters: "--crf 20.00 --tune 0 --film-grain 8 --enable-dlf 2"
+        ffms2: "true"
+        cmakeflags: "-DUSE_WEBM_IO=ON"
+
+    - run: ls BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base/SvtAv1EncApp
+    - run: cd BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base && tar cJf macOS_arm64_armv8.5-a+simd+crypto+apple-m3.tar.xz SvtAv1EncApp
+    - uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
+        files: BuildAction/armv8.5-a+simd+crypto+apple-m3/static/base/macOS_arm64_armv8.5-a+simd+crypto+apple-m3.tar.xz
+
+    - run: ls BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2/SvtAv1EncApp
+    - run: cd BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2 && tar cJf macOS_arm64_ffms2_armv8.5-a+simd+crypto+apple-m3.tar.xz SvtAv1EncApp
+    - uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ needs.sync-and-tag.outputs.tag }}
+        files: BuildAction/armv8.5-a+simd+crypto+apple-m3/static/ffms2/macOS_arm64_ffms2_armv8.5-a+simd+crypto+apple-m3.tar.xz
