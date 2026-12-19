@@ -87,7 +87,7 @@ jobs:
     - name: Pre-install LLVM 22
       uses: ZhongRuoyu/setup-llvm@v0
       with:
-        version: "22"
+        llvm-version: "22"
 
     - uses: Akatmks/build-svt-av1@v2
       with:
@@ -134,7 +134,7 @@ jobs:
     - name: Pre-install LLVM 22
       uses: ZhongRuoyu/setup-llvm@v0
       with:
-        version: "22"
+        llvm-version: "22"
 
     - uses: Akatmks/build-svt-av1@v2
       with:
