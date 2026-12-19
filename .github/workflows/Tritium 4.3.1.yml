@@ -84,11 +84,6 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
 
-    - name: Pre-install LLVM 22
-      uses: ZhongRuoyu/setup-llvm@v0
-      with:
-        llvm-version: "22"
-
     - uses: Akatmks/build-svt-av1@v2
       with:
         pgo-video: "FoodMarket2"
@@ -130,11 +125,6 @@ jobs:
       with:
         fetch-depth: 0
         fetch-tags: true
-
-    - name: Pre-install LLVM 22
-      uses: ZhongRuoyu/setup-llvm@v0
-      with:
-        llvm-version: "22"
 
     - uses: Akatmks/build-svt-av1@v2
       with:
