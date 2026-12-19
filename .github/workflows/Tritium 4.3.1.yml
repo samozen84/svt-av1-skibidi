@@ -80,8 +80,7 @@ jobs:
         shell: msys2 {0}
     steps:
     - uses: actions/checkout@v4
-      with:
-        ref: ${{ needs.sync-and-tag.outputs.sha }}
+      with
         fetch-depth: 0
         fetch-tags: true
 
@@ -129,7 +128,6 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
-        ref: ${{ needs.sync-and-tag.outputs.sha }}
         fetch-depth: 0
         fetch-tags: true
 
@@ -158,8 +156,7 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
-        ref: ${{ needs.sync-and-tag.outputs.sha }}
-        fetch-depth: 0
+      fetch-depth: 0
         fetch-tags: true
 
     - uses: Akatmks/build-svt-av1@v2
@@ -225,7 +222,6 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
-        ref: ${{ needs.sync-and-tag.outputs.sha }}
         fetch-depth: 0
         fetch-tags: true
 
