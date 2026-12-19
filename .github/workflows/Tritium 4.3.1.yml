@@ -231,7 +231,7 @@ jobs:
         files: BuildAction/x86-64-v3+znver2/static/ffms2/Linux_x86-64_ffms2_x86-64-v3+znver2.tar.xz
 
   build-macos-arm64:
-       needs: [sync-and-tag, release]
+    needs: [sync-and-tag, release]
     runs-on: "windows-latest"
     defaults:
       run:
