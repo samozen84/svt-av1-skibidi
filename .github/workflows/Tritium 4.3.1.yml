@@ -74,6 +74,7 @@ jobs:
 
   build-windows-x86-64:
     needs: [sync-and-tag, release]
+    
      - name: Pull upstream changes
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
@@ -123,6 +124,7 @@ jobs:
 
   build-windows-arm64:
     needs: [sync-and-tag, release]
+    
     - name: Pull upstream changes
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
@@ -155,7 +157,8 @@ jobs:
         files: BuildAction/armv8.7-a+crypto+sm4+sha3+fp16+sve+sve2+oryon-1/static/ffms2/Windows_arm64_ffms2_armv8.7-a+crypto+sm4+sha3+fp16+sve+sve2+oryon-1.tar.xz
 
   build-linux-x86-64:
-    needs: [sync-and-tag, release]
+    needs: [sync-and-tag, release
+           
     - name: Pull upstream changes
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
@@ -229,6 +232,7 @@ jobs:
 
   build-macos-arm64:
     needs: [sync-and-tag, release]
+    
     - name: Pull upstream changes
       run: |
         git config user.name "ci-bot" && git config user.email "ci@example.org"
