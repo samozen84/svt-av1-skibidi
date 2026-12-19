@@ -1,4 +1,4 @@
-name: pgo-build
+name: Tritium Skibidi 4.3.1
 on: workflow_dispatch
 
 permissions:
