@@ -103,13 +103,31 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
 
-    - name: Pull upstream changes
+    - name: Sync Tritium 4.3.1 & Apply Skibidi Defaults
       shell: bash
       run: |
-        git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
         git remote add up "https://${HOST}/${REPO}" && git fetch up
-        git rebase -X theirs up/main
+        git reset --hard up/main
+        python - << 'EOF'
+        import re, pathlib
+        for path in pathlib.Path("Source").rglob("*.c"):
+            txt = path.read_text(encoding="utf-8", errors="ignore")
+            orig = txt
+            txt = re.sub(r'(\benc_mode\s*=\s*)\d+;', r'\g<1>3;', txt)
+            txt = re.sub(r'(\benable_dlf\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_restoration\s*=\s*)\d+;', r'\g<1>0;', txt)
+            txt = re.sub(r'(\bqm_min\s*=\s*)\d+;', r'\g<1>4;', txt)
+            txt = re.sub(r'(\bqm_max\s*=\s*)\d+;', r'\g<1>15;', txt)
+            txt = re.sub(r'(\btx_bias\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_alt_cdef\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\bscd\s*=\s*)\d+;', r'\g<1>1;', txt)
+            txt = re.sub(r'(\bauto_tiling\s*=\s*)\d+;', r'\g<1>1;', txt)
+            txt = txt.replace("SVT-AV1-Tritium", "SVT-AV1-Skibidi")
+            if txt != orig:
+                path.write_text(txt, encoding="utf-8")
+                print(f"Patched {path}")
+        EOF
 
     - uses: Akatmks/build-svt-av1@v2
       with:
@@ -153,13 +171,31 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
 
-    - name: Pull upstream changes
+    - name: Sync Tritium 4.3.1 & Apply Skibidi Defaults
       shell: bash
       run: |
-        git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
         git remote add up "https://${HOST}/${REPO}" && git fetch up
-        git rebase -X theirs up/main
+        git reset --hard up/main
+        python - << 'EOF'
+        import re, pathlib
+        for path in pathlib.Path("Source").rglob("*.c"):
+            txt = path.read_text(encoding="utf-8", errors="ignore")
+            orig = txt
+            txt = re.sub(r'(\benc_mode\s*=\s*)\d+;', r'\g<1>3;', txt)
+            txt = re.sub(r'(\benable_dlf\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_restoration\s*=\s*)\d+;', r'\g<1>0;', txt)
+            txt = re.sub(r'(\bqm_min\s*=\s*)\d+;', r'\g<1>4;', txt)
+            txt = re.sub(r'(\bqm_max\s*=\s*)\d+;', r'\g<1>15;', txt)
+            txt = re.sub(r'(\btx_bias\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_alt_cdef\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\bscd\s*=\s*)\d+;', r'\g<1>1;', txt)
+            txt = re.sub(r'(\bauto_tiling\s*=\s*)\d+;', r'\g<1>1;', txt)
+            txt = txt.replace("SVT-AV1-Tritium", "SVT-AV1-Skibidi")
+            if txt != orig:
+                path.write_text(txt, encoding="utf-8")
+                print(f"Patched {path}")
+        EOF
         
     - uses: Akatmks/build-svt-av1@v2
       with:
@@ -187,13 +223,38 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
 
-    - name: Pull upstream changes
+    - name: Sync Tritium 4.3.1 & Apply Skibidi Defaults
       shell: bash
       run: |
-        git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
         git remote add up "https://${HOST}/${REPO}" && git fetch up
-        git rebase -X theirs up/main
+        git reset --hard up/main
+        python - << 'EOF'
+        import re, pathlib
+        for path in pathlib.Path("Source").rglob("*.c"):
+            txt = path.read_text(encoding="utf-8", errors="ignore")
+            orig = txt
+            txt = re.sub(r'(\benc_mode\s*=\s*)\d+;', r'\g<1>3;', txt)
+            txt = re.sub(r'(\benable_dlf\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_restoration\s*=\s*)\d+;', r'\g<1>0;', txt)
+            txt = re.sub(r'(\bqm_min\s*=\s*)\d+;', r'\g<1>4;', txt)
+            txt = re.sub(r'(\bqm_max\s*=\s*)\d+;', r'\g<1>15;', txt)
+            txt = re.sub(r'(\btx_bias\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_alt_cdef\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\bscd\s*=\s*)\d+;', r'\g<1>1;', txt)
+            txt = re.sub(r'(\bauto_tiling\s*=\s*)\d+;', r'\g<1>1;', txt)
+            txt = txt.replace("SVT-AV1-Tritium", "SVT-AV1-Skibidi")
+            if txt != orig:
+                path.write_text(txt, encoding="utf-8")
+                print(f"Patched {path}")
+        EOF
+        
+    - name: Sync and patch
+      shell: bash
+      run: |
+        git remote add up "https://github.com" && git fetch up
+        git reset --hard up/main
+        python -c 'import re,pathlib; [p.write_text(re.sub(r"\b(enc_mode|tx_bias|enable_alt_cdef|enable_dlf)\s*=\s*\d+;", lambda m: f"{m.group(1)} = {3 if m.group(1)==\"enc_mode\" else 2};", re.sub(r"\b(scd|auto_tiling)\s*=\s*\d+;", r"\1 = 1;", p.read_text(errors="ignore").replace("SVT-AV1-Tritium","SVT-AV1-Skibidi").replace("enable_restoration = 1;","enable_restoration = 0;").replace("qm_min = 8;","qm_min = 4;").replace("qm_max = 15;","qm_max = 15;")))) for p in pathlib.Path("Source").rglob("*.c")]'
 
     - uses: Akatmks/build-svt-av1@v2
       with:
@@ -263,13 +324,31 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
 
-    - name: Pull upstream changes
+    - name: Sync Tritium 4.3.1 & Apply Skibidi Defaults
       shell: bash
       run: |
-        git config user.name "ci-bot" && git config user.email "ci@example.org"
         HOST="github.com"; REPO="Uranite/svt-av1-tritium.git"
         git remote add up "https://${HOST}/${REPO}" && git fetch up
-        git rebase -X theirs up/main
+        git reset --hard up/main
+        python - << 'EOF'
+        import re, pathlib
+        for path in pathlib.Path("Source").rglob("*.c"):
+            txt = path.read_text(encoding="utf-8", errors="ignore")
+            orig = txt
+            txt = re.sub(r'(\benc_mode\s*=\s*)\d+;', r'\g<1>3;', txt)
+            txt = re.sub(r'(\benable_dlf\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_restoration\s*=\s*)\d+;', r'\g<1>0;', txt)
+            txt = re.sub(r'(\bqm_min\s*=\s*)\d+;', r'\g<1>4;', txt)
+            txt = re.sub(r'(\bqm_max\s*=\s*)\d+;', r'\g<1>15;', txt)
+            txt = re.sub(r'(\btx_bias\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\benable_alt_cdef\s*=\s*)\d+;', r'\g<1>2;', txt)
+            txt = re.sub(r'(\bscd\s*=\s*)\d+;', r'\g<1>1;', txt)
+            txt = re.sub(r'(\bauto_tiling\s*=\s*)\d+;', r'\g<1>1;', txt)
+            txt = txt.replace("SVT-AV1-Tritium", "SVT-AV1-Skibidi")
+            if txt != orig:
+                path.write_text(txt, encoding="utf-8")
+                print(f"Patched {path}")
+        EOF
 
     - uses: Akatmks/build-svt-av1@v2
       with:
